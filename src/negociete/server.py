@@ -220,7 +220,10 @@ def build(workspace):
                 "summary":public_summary(r),"gcode_review":export(r),
                 "preview":ws.output("preview",".svg",preview(r,l))}
         out=ws.output(f"handoff-{job_id}",".json",json_bytes(report))
-        return {"manifest":out,**report}
+        return {"manifest":out,**report,
+                "next_step":{"entry_point":"python -m negociete.operator_review",
+                             "manifest_name":Path(out["file"]).name,
+                             "use":"Revisión local offline; solo el operador inicia en LaserGRBL."}}
 
     @tool
     def get_job_status(job_id: str) -> dict:

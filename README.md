@@ -44,3 +44,19 @@ Los archivos que genera quedan en `workspace/outbox/`. El borrador G-code acaba 
 - [Limitaciones y decisiones](docs/LIMITACIONES.md)
 
 Proyecto independiente, sin código de LaserGRBL incorporado. La licencia de este repositorio es MIT.
+
+## v0.2: pasa de un borrador a un archivo para abrir en LaserGRBL
+
+1. Desde Codex, usa `prepare_job_for_operator` y copia el nombre del manifiesto `handoff-….json`.
+2. **Con la grabadora desconectada**, usa la revisión local para comprobar integridad, trayectoria y límites declarados. Para el trabajo de demostración usa `config/operator-demo.json` (valores **sintéticos**, no usar para fabricar).
+3. Revisa el SVG y el resumen. Si quieres comprobar la importación, repite el comando con `--export` en la terminal y confirma que solo quieres guardar el archivo. Abre manualmente el `.nc` de `workspace/operator/` en LaserGRBL, manteniendo la grabadora desconectada para esta comprobación.
+
+Linux, desde la raíz del proyecto:
+
+```bash
+.venv/bin/python -m negociete.operator_review --workspace workspace --manifest 'NOMBRE_DEL_MANIFIESTO.json' --config config/operator-demo.json
+```
+
+En PowerShell usa `& .\.venv\Scripts\python.exe` en lugar de `.venv/bin/python`. Si ya tenías una v0.1 instalada, vuelve a ejecutar el instalador de esta versión y reinicia Codex; actualiza las rutas si extrajiste el ZIP en otra carpeta.
+
+Para un caso real, guarda tus propios límites verificados fuera de `inbox` y `outbox`, en una carpeta controlada por el operador. La posición inicial declarada debe coincidir con la del borrador y los límites locales no pueden ampliar los del borrador. El proceso **no sustituye la verificación presencial** de posición, protecciones, materiales y firmware. La confirmación de terminal solo autoriza escribir el archivo. No es una autorización física, firma ni interbloqueo, no se puede invocar como herramienta MCP y no abre ni controla LaserGRBL. Conserva separado el acceso de Codex al USB y a la GUI de producción.

@@ -1,0 +1,4 @@
+{
+  "limits": {"min_x":0,"min_y":0,"max_x":120,"max_y":60,"max_feed":300,"max_s":10,"rapid_feed":300,"max_passes":2},
+  "initial_position_mm": [0,0]
+}

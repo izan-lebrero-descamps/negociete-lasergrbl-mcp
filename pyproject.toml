@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "negociete-lasergrbl-mcp"
-version = "0.1.0"
+version = "0.2.0"
 description = "Preparación offline de trabajos LaserGRBL para Codex"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +13,7 @@ dependencies = ["mcp==1.30.0", "Pillow==12.3.0", "defusedxml==0.7.1", "pefile==2
 
 [project.scripts]
 negociete-mcp = "negociete.server:main"
+negociete-review = "negociete.operator_review:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

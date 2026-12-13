@@ -18,3 +18,8 @@
 - El layout no optimiza figuras irregulares ni compensa kerf, sujeciones o desperdicio. Las cifras de piezas corresponden a rectángulos de diseño.
 - El workspace debe estar bajo control del operador, no compartido con procesos hostiles. Los logs de acciones omiten contenido y no son un registro de seguridad inmutable ni un historial de fabricación. Los rechazos previos de esquema MCP no pasan por el log de herramientas.
 - Sin pruebas sobre Atomstack, USB, Windows, Wine o Codex App. No hay integración de monitorización real. Próximo paso razonable: prueba sin máquina en el SO de producción, revisión manual de un archivo en LaserGRBL y tomar nota de diferencias de escala o parser antes de considerar nada físico.
+
+## v0.2: entrega local del trabajo
+- Nuevo comando offline del operador: comprueba tamaños y hashes, regenera la vista para compararla con el paquete, vuelve a analizar el G-code con los límites locales y ofrece exportar un `.nc` sin sobrescribir. La exportación exige terminal interactiva y una confirmación específica del trabajo.
+- No hay secreto ni firma en el manifiesto. El chequeo interactivo es una protección de interfaz, no autentica a una persona ni bloquea otros programas con acceso al mismo usuario. La máquina y su interfaz siguen fuera de la arquitectura. La verificación presencial y el inicio continúan en LaserGRBL.
+- Aplicable a vector/G-code del subconjunto existente. En fotografía, la imagen procesada sigue pasando manualmente por el diálogo raster.

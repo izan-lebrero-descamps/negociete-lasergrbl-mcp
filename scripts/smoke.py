@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import tempfile
 import shutil
+import subprocess
 import sys
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -65,6 +66,16 @@ async def exercise():
                 assert (await call("get_job_status",job_id=job))["status"]=="offline_review_only"
                 assert (root/a["gcode_review"]["file"]).suffix==".txt"
                 assert (root/a["preview"]["file"]).is_file()
+                local = root/"local.json"
+                local.write_text(json.dumps({"limits":LIMITS,"initial_position_mm":[0,0]}))
+                args = [sys.executable,"-m","negociete.operator_review","--workspace",path,
+                        "--manifest",a["next_step"]["manifest_name"],"--config",str(local)]
+                check=subprocess.run(args,capture_output=True,text=True,timeout=10)
+                assert check.returncode==0, check.stderr
+                assert not (root/"operator").exists()
+                blocked=subprocess.run(args+["--export"],input="",capture_output=True,text=True,timeout=10)
+                assert blocked.returncode==2 and "terminal interactiva" in blocked.stderr
+
                 await call("create_job_preview",job_id=job)
                 await call("export_gcode",job_id=job)
                 bad=await make("bad.nc","gcode")
