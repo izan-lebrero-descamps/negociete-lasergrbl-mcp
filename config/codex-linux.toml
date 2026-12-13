@@ -1,0 +1,7 @@
+[mcp_servers.negociete]
+command = "/home/tuusuario/negociete-lasergrbl-mcp/.venv/bin/python"
+args = ["-m", "negociete.server"]
+startup_timeout_sec = 20
+
+[mcp_servers.negociete.env]
+NEGOCIETE_WORKSPACE = "/home/tuusuario/negociete-lasergrbl-mcp/workspace"
