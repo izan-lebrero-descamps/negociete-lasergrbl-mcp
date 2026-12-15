@@ -5,3 +5,6 @@ startup_timeout_sec = 20
 
 [mcp_servers.negociete.env]
 NEGOCIETE_WORKSPACE = 'C:\Users\tuusuario\negociete-lasergrbl-mcp\workspace'
+# Opcional: apertura de escritorio para inspección, con la grabadora desconectada.
+# NEGOCIETE_LASERGRBL_EXE = 'C:\Program Files (x86)\LaserGRBL\LaserGRBL.exe'
+# NEGOCIETE_LASERGRBL_REVIEW_CONFIG = 'C:\Users\tuusuario\negociete-lasergrbl-mcp\config\operator-demo.json'

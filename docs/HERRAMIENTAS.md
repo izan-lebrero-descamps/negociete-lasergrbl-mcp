@@ -5,6 +5,7 @@ Los nombres se pasan sin carpetas, normalmente sobre `workspace/inbox`. Las sali
 | Herramientas | Qué hacen |
 |---|---|
 | `get_system_info` | Expone SO, Python, ruta, versión y desconexión física. |
+| `open_job_in_lasergrbl(manifest_name)` | Opcional. Verifica de nuevo un .nc ya exportado y solicita abrirlo en LaserGRBL. No confirma carga ni ejecuta el trabajo. |
 | `get_lasergrbl_version(name="LaserGRBL.exe")` | FILEVERSION de una copia PE elegida por el usuario; no detecta una instalación, no ejecuta. |
 | `detect_serial_ports` | Enumera nombres USB/ACM y alias en Linux, o COM en Windows. No identifica la Atomstack ni abre puertos. |
 | `import_svg`, `import_image`, `import_gcode` | Inspeccionan archivos. Importar G-code no equivale a validarlo. |

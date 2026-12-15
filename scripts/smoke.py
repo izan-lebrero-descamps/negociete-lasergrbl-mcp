@@ -18,7 +18,7 @@ EXPECTED={
 "import_svg","import_image","import_gcode","convert_image_to_grayscale","apply_dithering","resize_design","get_design_dimensions",
 "create_job","set_engraving_parameters","set_cutting_parameters","set_material_profile","estimate_job_duration","calculate_material_usage",
 "arrange_multiple_pieces","validate_gcode","check_work_area","simulate_job","prepare_job_for_operator","create_job_preview","export_gcode",
-"get_job_progress","get_job_status","get_error_log","get_job_history","request_job_pause","request_job_abort",
+"open_job_in_lasergrbl","get_job_progress","get_job_status","get_error_log","get_job_history","request_job_pause","request_job_abort",
 }
 
 async def exercise():
@@ -26,7 +26,7 @@ async def exercise():
         root=Path(path)
         shutil.copytree(ROOT/"examples",root/"inbox")
         (root/"inbox"/"bad.nc").write_text("M5\nG21\nG90\nG94\n$32=0\n", encoding="ascii")
-        params = StdioServerParameters(command=sys.executable,args=["-m","negociete.server"],env={**os.environ,"NEGOCIETE_WORKSPACE":path})
+        params = StdioServerParameters(command=sys.executable,args=["-m","negociete.server"],env={**os.environ,"NEGOCIETE_WORKSPACE":path,"NEGOCIETE_LASERGRBL_EXE":"","NEGOCIETE_LASERGRBL_REVIEW_CONFIG":""})
         with anyio.fail_after(30):
             async with stdio_client(params) as (rx,tx), ClientSession(rx,tx) as mcp:
                 await mcp.initialize()
@@ -36,7 +36,8 @@ async def exercise():
                     assert bool(r.isError)==expect_error, (tool_name,r)
                     return r.structuredContent or (json.loads(r.content[0].text) if not r.isError else None)
                 si=await call("get_system_info")
-                assert not si["hardware_access"]
+                assert not si["hardware_access"] and not si["lasergrbl_open_available"]
+                assert not (await call("open_job_in_lasergrbl",manifest_name="unconfigured.json"))["launch_requested"]
                 for name in ("get_machine_info","get_machine_status","get_machine_settings","get_job_progress","request_job_pause","request_job_abort"):
                     assert not (await call(name))["available"]
                 assert not (await call("get_lasergrbl_version"))["available"]
@@ -93,4 +94,4 @@ async def exercise():
 
 if __name__=="__main__":
     anyio.run(exercise)
-    print("STDIO OK: 32 herramientas y flujo de revisión offline verificados.")
+    print("STDIO OK: 33 herramientas y flujo de revisión offline verificados.")

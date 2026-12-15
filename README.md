@@ -1,6 +1,6 @@
 # Negociete — LaserGRBL MCP
 
-Prepara y revisa archivos para LaserGRBL desde Codex. **Solo simulación offline**: no hay API de ejecución, puerto serie abierto, control GUI ni permiso de operación física almacenado. La revisión de una trayectoria no demuestra que sea segura sobre la máquina real.
+Prepara y revisa archivos para LaserGRBL desde Codex. **La máquina queda siempre fuera del MCP**: la simulación sigue siendo el modo por defecto. Opcionalmente puedes abrir un archivo revisado en la GUI local para inspección, sin control del puerto ni de la máquina. La revisión de una trayectoria no demuestra que sea segura sobre la máquina real.
 
 ## Empieza en el portátil, sin conectar la grabadora
 
@@ -45,7 +45,7 @@ Los archivos que genera quedan en `workspace/outbox/`. El borrador G-code acaba 
 
 Proyecto independiente, sin código de LaserGRBL incorporado. La licencia de este repositorio es MIT.
 
-## v0.2: pasa de un borrador a un archivo para abrir en LaserGRBL
+## Pasa de un borrador a un archivo para abrir en LaserGRBL
 
 1. Desde Codex, usa `prepare_job_for_operator` y copia el nombre del manifiesto `handoff-….json`.
 2. **Con la grabadora desconectada**, usa la revisión local para comprobar integridad, trayectoria y límites declarados. Para el trabajo de demostración usa `config/operator-demo.json` (valores **sintéticos**, no usar para fabricar).
@@ -57,6 +57,32 @@ Linux, desde la raíz del proyecto:
 .venv/bin/python -m negociete.operator_review --workspace workspace --manifest 'NOMBRE_DEL_MANIFIESTO.json' --config config/operator-demo.json
 ```
 
-En PowerShell usa `& .\.venv\Scripts\python.exe` en lugar de `.venv/bin/python`. Si ya tenías una v0.1 instalada, vuelve a ejecutar el instalador de esta versión y reinicia Codex; actualiza las rutas si extrajiste el ZIP en otra carpeta.
+En PowerShell usa `& .\.venv\Scripts\python.exe` en lugar de `.venv/bin/python`. Si ya tenías una versión anterior instalada, vuelve a ejecutar el instalador de esta versión y reinicia Codex; actualiza las rutas si extrajiste el ZIP en otra carpeta.
 
-Para un caso real, guarda tus propios límites verificados fuera de `inbox` y `outbox`, en una carpeta controlada por el operador. La posición inicial declarada debe coincidir con la del borrador y los límites locales no pueden ampliar los del borrador. El proceso **no sustituye la verificación presencial** de posición, protecciones, materiales y firmware. La confirmación de terminal solo autoriza escribir el archivo. No es una autorización física, firma ni interbloqueo, no se puede invocar como herramienta MCP y no abre ni controla LaserGRBL. Conserva separado el acceso de Codex al USB y a la GUI de producción.
+Para un caso real, guarda tus propios límites verificados fuera de `inbox` y `outbox`, en una carpeta controlada por el operador. La posición inicial declarada debe coincidir con la del borrador y los límites locales no pueden ampliar los del borrador. El proceso **no sustituye la verificación presencial** de posición, protecciones, materiales y firmware. La confirmación de terminal solo autoriza escribir el archivo. No es una autorización física, firma ni interbloqueo, el comando de exportación no se puede invocar como herramienta MCP y no abre ni controla LaserGRBL. Conserva separado el acceso de Codex al USB y a la GUI de producción.
+
+## v0.3: pedir a Codex que abra el trabajo en LaserGRBL
+
+Esta función está **desactivada por defecto**. Úsala solo para inspección: **desconecta el USB y corta la alimentación de la grabadora**. Configura el servidor en el mismo ordenador y la misma sesión de escritorio que LaserGRBL. Usa la instalación de confianza, no un ejecutable descargado al workspace.
+
+1. En la tabla `[mcp_servers.negociete.env]` del TOML local de Codex, además de `NEGOCIETE_WORKSPACE`, configura estas rutas absolutas y reinicia Codex. Sustituye los ejemplos por tus rutas reales. El ejecutable y el JSON de revisión deben estar fuera de `workspace`.
+
+   **Windows nativo:**
+   ```toml
+   NEGOCIETE_LASERGRBL_EXE = 'C:\Program Files (x86)\LaserGRBL\LaserGRBL.exe'
+   NEGOCIETE_LASERGRBL_REVIEW_CONFIG = 'C:\Users\tuusuario\negociete-lasergrbl-mcp\config\operator-demo.json'
+   ```
+
+   **CachyOS/Linux, con LaserGRBL ya instalado en Wine:**
+   ```toml
+   NEGOCIETE_WINE_BIN = "/usr/bin"
+   WINEPREFIX = "/home/tuusuario/.wine"
+   NEGOCIETE_LASERGRBL_EXE = "/home/tuusuario/.wine/drive_c/Program Files (x86)/LaserGRBL/LaserGRBL.exe"
+   NEGOCIETE_LASERGRBL_REVIEW_CONFIG = "/home/tuusuario/negociete-lasergrbl-mcp/config/operator-demo.json"
+   ```
+   `NEGOCIETE_WINE_BIN` es el directorio que contiene **wine y winepath**. Si falta `DISPLAY`, inicia Codex desde una terminal de tu escritorio gráfico para que herede ese valor (si la app no lo pasa al servidor, añádelo con el valor que da `printenv DISPLAY` en ese escritorio). Un servidor remoto o sin escritorio no puede abrir una ventana en tu PC.
+2. Prepara el manifiesto con `prepare_job_for_operator`. Revisa y exporta su `.nc` con `negociete.operator_review --export` según el apartado anterior. Usa **el mismo JSON** que configuraste para el servidor. El de demostración no es para fabricar.
+3. Cierra cualquier ventana anterior de LaserGRBL antes de esta prueba. Pide a Codex: «Usa `open_job_in_lasergrbl` con el manifiesto `handoff-….json`. Solo ábrelo para revisar, no inicies nada». La herramienta solo acepta el nombre de ese manifiesto, no una ruta libre.
+4. Si responde `launch_requested: true`, comprueba el nombre del archivo y la vista en la ventana. El servidor solo sabe que solicitó el arranque de la aplicación con el archivo; `file_loaded: null` significa que no verificó la carga. Si no abre, usa **Archivo → Abrir** sobre el `.nc` exportado y consulta [las limitaciones](docs/LIMITACIONES.md).
+
+La herramienta vuelve a validar el trabajo y exige que el `.nc` coincida byte a byte con la salida esperada; no crea ni sobrescribe ese archivo. No abre USB, no pulsa botones y no inicia o reanuda trabajos. La grabadora debe seguir desconectada durante esta prueba.

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "negociete-lasergrbl-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Preparación offline de trabajos LaserGRBL para Codex"
 readme = "README.md"
 requires-python = ">=3.11"

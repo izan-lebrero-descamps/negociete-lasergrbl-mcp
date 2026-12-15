@@ -23,3 +23,8 @@
 - Nuevo comando offline del operador: comprueba tamaños y hashes, regenera la vista para compararla con el paquete, vuelve a analizar el G-code con los límites locales y ofrece exportar un `.nc` sin sobrescribir. La exportación exige terminal interactiva y una confirmación específica del trabajo.
 - No hay secreto ni firma en el manifiesto. El chequeo interactivo es una protección de interfaz, no autentica a una persona ni bloquea otros programas con acceso al mismo usuario. La máquina y su interfaz siguen fuera de la arquitectura. La verificación presencial y el inicio continúan en LaserGRBL.
 - Aplicable a vector/G-code del subconjunto existente. En fotografía, la imagen procesada sigue pasando manualmente por el diálogo raster.
+
+## v0.3: apertura de escritorio
+- 33 herramientas publicadas. El nuevo lanzador es opcional, solo para inspección, no cambia el modelo de seguridad. Las pruebas verifican la construcción de argumentos para Windows, el flujo STDIO con un lanzador simulado en Linux y el rechazo de archivos manipulados. Falta comprobar la ventana con LaserGRBL real, en Windows o Wine y con la grabadora desconectada.
+- Abre un proceso, no reutiliza una ventana existente. Evita lanzar otra mientras el proceso que inició ese servidor siga activo; no detecta instancias externas o de otras sesiones. La salida de la aplicación no se mezcla con el protocolo MCP. No puede detectar un diálogo de error ni saber si se cargó el archivo; el operador puede abrirlo a mano si falla.
+- Esta función presupone que el operador controla el workspace y que los binarios, el prefijo y la configuración local son de confianza. No proporciona aislamiento frente a otras aplicaciones de la misma cuenta.

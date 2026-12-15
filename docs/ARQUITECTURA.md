@@ -8,12 +8,13 @@ Codex -> STDIO JSON-RPC -> FastMCP
                             |-- módulo de diseño (SVG / Pillow)
                             |-- compilador lineal + simulador geométrico
                             |-- outbox (borrador, PNG, SVG, manifiesto, G-code en texto)
-                            '-- logs (JSONL)
+                            |-- logs (JSONL)
+                            '-- apertura local opcional de .nc exportado (solo GUI)
 
 Operador -> inspección presencial -> GUI LaserGRBL -> propio puerto USB
 ```
 
-La última flecha no está conectada con el proceso MCP. No hay servidor TCP, UI automatizada, acceso a archivos especiales ni dependencia de serie. El enumerador consulta nombres de dispositivos (Linux) o registro (Windows). Defender el proceso también ante agentes que tengan otras herramientas: ejecuta Codex sin acceso al dispositivo y sin control de la GUI de producción. El límite de este repositorio no restringe programas externos.
+La última flecha no está conectada con el proceso MCP. No hay servidor TCP, clics simulados, acceso a archivos especiales ni dependencia de serie. El enumerador consulta nombres de dispositivos (Linux) o registro (Windows). Defender el proceso también ante agentes que tengan otras herramientas: ejecuta Codex sin acceso al dispositivo y sin control de la GUI de producción. El límite de este repositorio no restringe programas externos.
 
 ## Verificación de LaserGRBL oficial
 
@@ -23,15 +24,15 @@ Instantánea verificada: [v7.14.1](https://github.com/arkypita/LaserGRBL/release
 - [Program.cs, inicio](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/Program.cs#L43-L54): `nogl` y `swgl` afectan el render en modo automático; arranca `MainForm`. [MainForm, argumento de archivo](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/MainForm.cs#L316-L336) abre un argumento existente en la GUI (caso especial `.zbn`). [Ejecutar tiene otro manejador](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/MainForm.cs#L578-L587). No se verificó un conversor headless, `--version` ni un API de control de aplicación. La lectura PE no ejecuta el binario ni certifica que sea auténtico.
 - [GrblCore abre raster y SVG con formularios](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/Core/GrblCore.cs#L600-L657); [carga G-code/LPS](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/Core/GrblCore.cs#L695-L731), [guarda desde GUI](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/Core/GrblCore.cs#L755-L790). [GrblFile](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/GrblFile.cs#L52-L79) permite cabecera/pie y código entre pasadas. El [README oficial](https://github.com/arkypita/LaserGRBL/tree/c9c64b72e3b10f18171707bafd0c5fec32c25c39) documenta raster, dithering de 1 bit, vectorización y SVG experimental. Esta implementación es independiente: no afirma equivalencia de G-code o de procesado.
 - [Transportes IComWrapper/RX/TX](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/Core/GrblCore.cs#L1355-L1416) y [estado/progreso/posiciones](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/Core/GrblCore.cs#L1505-L1544) son internos. El [WebSocket del repositorio](https://github.com/arkypita/LaserGRBL/blob/c9c64b72e3b10f18171707bafd0c5fec32c25c39/LaserGRBL/GrblEmulator/WebsocketEmulator.cs#L16-L64) expone un emulador, no una API hacia LaserGRBL o la máquina.
-- [FAQ oficial](https://lasergrbl.com/faq/): Windows es nativo; Wine/PlayOnLinux es una vía alternativa. No se verificó USB, Wine ni GUI real en el HP. El servidor Python es ajeno a Wine: puede correr nativo en Linux; si luego se abre algún archivo en Wine, el operador debe resolver la correspondencia de carpetas. Preferir Windows nativo si la prioridad es reducir fricción con LaserGRBL.
+- [FAQ oficial](https://lasergrbl.com/faq/): Windows es nativo; Wine/PlayOnLinux es una vía alternativa. No se verificó USB, Wine ni GUI real en el HP. El servidor Python es ajeno a Wine: puede correr nativo en Linux; la apertura opcional convierte la ruta del .nc con winepath usando el mismo prefijo que wine. Preferir Windows nativo si la prioridad es reducir fricción con LaserGRBL.
 
 ## Alternativas evaluadas
 
 | Opción | Dictamen |
 |---|---|
-| A. Interfaz existente | Entrega por archivos, única integración seleccionada. La apertura por argumento está verificada en código, pero MCP no lanza la GUI. |
+| A. Interfaz existente | Entrega por archivos, única integración seleccionada. Desde v0.3 el MCP puede, si se habilita localmente, solicitar la apertura por argumento de un .nc exportado. No verifica el contenido de la ventana ni controla la ejecución. |
 | B. Extensión/fork | Posible en C#, con obligaciones GPL si se redistribuye una modificación. Para telemetría se podría evaluar un IPC autenticado de solo lectura y con LaserGRBL como único propietario de USB; no implementado ni exigido para preparar archivos. |
-| C. Automatización GUI | Frágil ante cambios de foco, diálogos y Wine. No se usa ni siquiera para abrir documentos: el operador abre manualmente. |
+| C. Automatización GUI | Frágil ante cambios de foco, diálogos y Wine. No se usa. La apertura opcional usa un argumento del propio ejecutable y sigue existiendo el flujo manual. |
 | D. Procesamiento independiente | Implementado con simulador offline. El componente de comunicación real se excluye deliberadamente: no ayuda a convertir archivos y agrega riesgo y concurrencia con LaserGRBL. |
 
 ## Decisiones técnicas

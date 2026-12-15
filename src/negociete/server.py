@@ -10,6 +10,7 @@ from mcp.server.fastmcp import FastMCP
 from .design import MAX_IMAGE_BYTES, MAX_SVG_BYTES, image_variant, read_image, read_svg
 from .gcode import Envelope
 from .jobs import GEXT, Jobs, Parameters
+from .lasergrbl_viewer import LaserGRBLViewer
 from .simulator import preview, public_summary, run
 from .workspace import Workspace, json_bytes, regular, sha
 
@@ -25,6 +26,7 @@ UNAVAILABLE={
 def build(workspace):
     ws, mcp = Workspace(workspace), FastMCP("Negociete — LaserGRBL offline")
     jobs = Jobs(ws)
+    viewer = LaserGRBLViewer(ws)
 
     def tool(fn):
         @wraps(fn)
@@ -49,7 +51,8 @@ def build(workspace):
         return {"mode":"simulation","hardware_access":False,"physical_execution_possible":False,
                 "os":platform.system(),"python":platform.python_version(),
                 "server_version":version("negociete-lasergrbl-mcp"),
-                "workspace":str(ws.root),"unavailable_tools":sorted(UNAVAILABLE)}
+                "workspace":str(ws.root),"lasergrbl_open_available":viewer.availability()[0],
+                "unavailable_tools":sorted(UNAVAILABLE)}
 
     @tool
     def get_lasergrbl_version(name: str = "LaserGRBL.exe") -> dict:
@@ -224,6 +227,11 @@ def build(workspace):
                 "next_step":{"entry_point":"python -m negociete.operator_review",
                              "manifest_name":Path(out["file"]).name,
                              "use":"Revisión local offline; solo el operador inicia en LaserGRBL."}}
+
+    @tool
+    def open_job_in_lasergrbl(manifest_name: str) -> dict:
+        """Solicita abrir un .nc ya exportado. No inicia el trabajo. Solo para revisión con la grabadora desconectada."""
+        return viewer.request(manifest_name)
 
     @tool
     def get_job_status(job_id: str) -> dict:
